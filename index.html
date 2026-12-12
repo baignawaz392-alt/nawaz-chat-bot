@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>YT Chat Hacker // Mobile AI Terminal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Marked.js for crisp Markdown rendering in AI responses -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#07090e',
+              surface: 'rgba(17, 22, 34, 0.72)',
+              card: 'rgba(23, 30, 46, 0.65)',
+              accent: '#10b981', // Emerald hacker accent
+              accentGlow: 'rgba(16, 185, 129, 0.25)',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Mobile App Shell & Glassmorphism Utilities */
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background-color: #07090e;
+      color: #f1f5f9;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Ambient Cyber Mesh Background */
+    .ambient-bg {
+      background: 
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.10) 0%, transparent 50%),
+        #07090e;
+    }
+
+    /* Glass Panels */
+    .glass-header {
+      background: rgba(10, 14, 23, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: rgba(20, 26, 40, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-dock {
+      background: rgba(10, 14, 23, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    .glass-modal {
+      background: rgba(15, 20, 32, 0.92);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 9999px;
+    }
+
+    /* Markdown Styling inside AI Chat Bubbles */
+    .prose-cyber p { margin-bottom: 0.65rem; line-height: 1.55; }
+    .prose-cyber p:last-child { margin-bottom: 0; }
+    .prose-cyber ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.65rem; }
+    .prose-cyber ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.65rem; }
+    .prose-cyber li { margin-bottom: 0.3rem; line-height: 1.5; }
+    .prose-cyber strong { color: #ffffff; font-weight: 600; }
+    .prose-cyber h1, .prose-cyber h2, .prose-cyber h3 {
+      color: #34d399;
+      font-weight: 700;
+      margin-top: 0.85rem;
+      margin-bottom: 0.4rem;
+    }
+    .prose-cyber code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: rgba(0, 0, 0, 0.45);
+      color: #6ee7b7;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.35rem;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    .prose-cyber pre {
+      background: rgba(5, 8, 15, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      overflow-x: auto;
+      margin: 0.65rem 0;
+    }
+    .prose-cyber pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #e2e8f0;
+    }
+    .prose-cyber blockquote {
+      border-left: 3px solid #10b981;
+      padding-left: 0.75rem;
+      color: #94a3b8;
+      font-style: italic;
+      margin: 0.5rem 0;
+    }
+
+    /* Typing Dots Animation */
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: pulseDot 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+  </style>
+</head>
+
+<body class="ambient-bg font-sans antialiased flex flex-col justify-between select-none sm:select-auto">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP STICKY GLASS HEADER                                            -->
+  <!-- ===================================================================== -->
+  <header class="glass-header sticky top-0 z-30 px-4 py-3 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2.5">
+      <!-- Cyber Terminal Logo Badge -->
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/30 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-base font-bold tracking-tight text-white">YT Chat Hacker</h1>
+          <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v2.5</span>
+        </div>
+        <p id="activeModelBadge" class="text-[11px] font-mono text-slate-400 truncate max-w-[190px] sm:max-w-xs">
+          Model: Not configured
+        </p>
+      </div>
+    </div>
+
+    <!-- Header Actions: Clear Chat + Settings Gear -->
+    <div class="flex items-center gap-2">
+      <button 
+        id="clearChatBtn" 
+        title="Reset Conversation"
+        class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 transition-all"
+        aria-label="Reset Chat">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </button>
+
+      <button 
+        id="openSettingsBtn" 
+        title="API & Model Settings"
+        class="relative p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-400/30 text-emerald-300 transition-all shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+        aria-label="Settings">
+        <span class="text-base leading-none">⚙</span>
+        <!-- Warning Dot if API Key/Model missing -->
+        <span id="settingsDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#07090e]"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. TOAST NOTIFICATION BANNER (Replaces alert/confirm)                 -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN SCROLLABLE WORKSPACE (URL Extractor + Chat Messages)          -->
+  <!-- ===================================================================== -->
+  <main id="chatScrollContainer" class="flex-1 overflow-y-auto px-3.5 sm:px-6 pt-3.5 pb-4 space-y-4 max-w-2xl w-full mx-auto">
+    
+    <!-- JINA READER YOUTUBE HACK CARD -->
+    <section class="glass-card rounded-2xl p-3.5 transition-all">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Jina Reader Transcript Extractor
+        </span>
+        <button id="pasteUrlBtn" type="button" class="text-[11px] font-medium text-cyan-400 hover:text-cyan-300 px-2 py-0.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 active:scale-95 transition">
+          Paste URL
+        </button>
+      </div>
+
+      <!-- URL Input + Load Video Button -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <input 
+            id="youtubeUrlInput" 
+            type="url" 
+            inputmode="url"
+            placeholder="https://www.youtube.com/watch?v=..." 
+            class="w-full bg-black/40 border border-white/10 focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-3.5 pr-9 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition font-mono"
+          />
+          <button 
+            id="clearUrlBtn" 
+            type="button" 
+            title="Clear URL"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+            ✕
+          </button>
+        </div>
+
+        <button 
+          id="loadVideoBtn" 
+          type="button"
+          class="shrink-0 px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(16,185,129,0.28)] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg id="loadVideoSpinner" class="hidden animate-spin h-4 w-4 text-slate-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span id="loadVideoBtnText">Load Video</span>
+        </button>
+      </div>
+
+      <!-- Loaded Video Context Status Pill & Preview Drawer -->
+      <div id="contextStatusCard" class="hidden mt-3 pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="shrink-0 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+            <p id="videoTitleDisplay" class="text-xs font-medium text-emerald-300 truncate">
+              Transcript Loaded
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="charCountBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">
+              0 chars
+            </span>
+            <button 
+              id="togglePreviewBtn" 
+              type="button"
+              class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/20">
+              Inspect
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Raw Transcript Inspector -->
+        <div id="transcriptPreviewDrawer" class="hidden mt-2.5">
+          <pre id="transcriptPreviewText" class="max-h-36 overflow-y-auto text-[11px] font-mono text-slate-300 bg-black/50 p-2.5 rounded-xl border border-white/10 whitespace-pre-wrap break-words"></pre>
+        </div>
+
+        <!-- Quick Starter Prompt Chips -->
+        <div class="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <button type="button" data-prompt="Summarize the core message and key takeaways of this video in bullet points." class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 text-slate-200 transition active:scale-95">
+            ✨ Summarize key points
+          </button>
+          <button type="button" data-prompt="Extract all actionable advice, tools, or step-by-step frameworks mentioned." class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 text-slate-200 transition active:scale-95">
+            ⚡ Actionable takeaways
+          </button>
+          <button type="button" data-prompt="Explain the main concepts from this video like I'm 5 years old." class="starter-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-400/40 text-slate-200 transition active:scale-95">
+            🧠 ELI5 Breakdown
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT MESSAGES FEED -->
+    <div id="messagesList" class="space-y-3.5 pb-2">
+      <!-- Welcome System Card -->
+      <div id="emptyStateWelcome" class="glass-card rounded-2xl p-4 text-center space-y-2 border-dashed border-white/15">
+        <div class="w-10 h-10 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 font-mono text-lg">
+          &gt;_
+        </div>
+        <h2 class="text-sm font-semibold text-white">Ready to Hack Any YouTube Video</h2>
+        <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+          1. Tap <span class="text-emerald-400 font-semibold">⚙</span> to set your OpenRouter API key &amp; model.<br/>
+          2. Paste a YouTube link above &amp; tap <span class="text-cyan-400 font-semibold">Load Video</span>.<br/>
+          3. Interrogate the video transcript below.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 4. BOTTOM STICKY CHAT INPUT DOCK                                      -->
+  <!-- ===================================================================== -->
+  <footer class="glass-dock shrink-0 px-3.5 pt-2.5 z-30">
+    <form id="chatForm" class="max-w-2xl mx-auto flex items-end gap-2">
+      <div class="flex-1 relative bg-white/[0.06] border border-white/12 focus-within:border-emerald-400/60 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-2xl transition">
+        <textarea 
+          id="chatInput" 
+          rows="1" 
+          placeholder="Ask anything about the video..." 
+          class="w-full bg-transparent text-sm text-white placeholder-slate-400 px-3.5 py-2.5 max-h-32 resize-none outline-none leading-relaxed"
+        ></textarea>
+      </div>
+
+      <button 
+        id="sendMessageBtn" 
+        type="submit"
+        aria-label="Send Message"
+        class="shrink-0 w-11 h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 flex items-center justify-center transition-all active:scale-95 shadow-[0_0_16px_rgba(16,185,129,0.25)]">
+        <svg class="w-5 h-5 translate-x-0.5 -translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+      </button>
+    </form>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 5. SETTINGS MODAL (OPENROUTER API KEY + MANUAL TEXT MODEL NAME)       -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm transition-opacity">
+    <div class="glass-modal w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-5 animate-[slideUp_0.2s_ease-out]">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">⚙</span>
+          <div>
+            <h3 class="text-base font-bold text-white">OpenRouter Configuration</h3>
+            <p class="text-[11px] text-slate-400">Stored locally in your browser</p>
+          </div>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Settings Form -->
+      <form id="settingsForm" class="space-y-4">
+        
+        <!-- Input A: OpenRouter API Key (password) -->
+        <div class="space-y-1.5">
+          <label for="apiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            OpenRouter API Key
+          </label>
+          <div class="relative">
+            <input 
+              id="apiKeyInput" 
+              type="password" 
+              autocomplete="off"
+              placeholder="sk-or-v1-..." 
+              class="w-full bg-black/50 border border-white/15 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-3.5 pr-11 py-3 text-sm font-mono text-white placeholder-slate-500 outline-none transition"
+            />
+            <button 
+              id="toggleApiKeyVisibility" 
+              type="button" 
+              aria-label="Toggle API Key visibility"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 p-1 transition">
+              <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Get a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">openrouter.ai/keys</a>
+          </p>
+        </div>
+
+        <!-- Input B: Model Name (CRITICAL: Manual text input field, NO dropdown) -->
+        <div class="space-y-1.5">
+          <label for="modelNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+            Model Name (Exact OpenRouter Slug)
+          </label>
+          <input 
+            id="modelNameInput" 
+            type="text" 
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="e.g., google/gemini-2.5-flash or deepseek/deepseek-r1:free" 
+            class="w-full bg-black/50 border border-white/15 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-3.5 py-3 text-sm font-mono text-white placeholder-slate-500 outline-none transition"
+          />
+          <p class="text-[11px] text-slate-400">
+            Type any exact OpenRouter model ID manually.
+          </p>
+        </div>
+
+        <!-- Save Button -->
+        <div class="pt-2 flex gap-2.5">
+          <button 
+            type="submit" 
+            class="w-full py-3 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 active:scale-[0.98] transition shadow-[0_0_24px_rgba(16,185,129,0.3)]">
+            Save Configuration
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. APPLICATION LOGIC (JINA READER FETCH + OPENROUTER STREAM/CHAT)     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================================
+    let videoContext = "";          // Stores the transcript/markdown fetched via Jina Reader
+    let loadedVideoUrl = "";        // Stores the active YouTube URL
+    let chatHistory = [];           // Stores [{ role: 'user' | 'assistant', content: string }]
+    let isFetchingVideo = false;
+    let isWaitingForAI = false;
+
+    const STORAGE_KEYS = {
+      API_KEY: "openrouter_api_key",
+      MODEL_NAME: "openrouter_model_name"
+    };
+
+    // =========================================================================
+    // DOM ELEMENT REFERENCES
+    // =========================================================================
+    const youtubeUrlInput = document.getElementById("youtubeUrlInput");
+    const clearUrlBtn = document.getElementById("clearUrlBtn");
+    const pasteUrlBtn = document.getElementById("pasteUrlBtn");
+    const loadVideoBtn = document.getElementById("loadVideoBtn");
+    const loadVideoSpinner = document.getElementById("loadVideoSpinner");
+    const loadVideoBtnText = document.getElementById("loadVideoBtnText");
+
+    const contextStatusCard = document.getElementById("contextStatusCard");
+    const videoTitleDisplay = document.getElementById("videoTitleDisplay");
+    const charCountBadge = document.getElementById("charCountBadge");
+    const togglePreviewBtn = document.getElementById("togglePreviewBtn");
+    const transcriptPreviewDrawer = document.getElementById("transcriptPreviewDrawer");
+    const transcriptPreviewText = document.getElementById("transcriptPreviewText");
+
+    const chatScrollContainer = document.getElementById("chatScrollContainer");
+    const messagesList = document.getElementById("messagesList");
+    const emptyStateWelcome = document.getElementById("emptyStateWelcome");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendMessageBtn = document.getElementById("sendMessageBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsForm = document.getElementById("settingsForm");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelNameInput = document.getElementById("modelNameInput");
+    const toggleApiKeyVisibility = document.getElementById("toggleApiKeyVisibility");
+    const activeModelBadge = document.getElementById("activeModelBadge");
+    const settingsDot = document.getElementById("settingsDot");
+    const toastContainer = document.getElementById("toastContainer");
+
+    // =========================================================================
+    // UTILITY: NON-BLOCKING GLASS TOAST NOTIFICATIONS (Replaces alert)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const colors = {
+        info: "border-cyan-400/40 bg-slate-900/95 text-cyan-200",
+        success: "border-emerald-400/40 bg-slate-900/95 text-emerald-200",
+        error: "border-rose-500/50 bg-slate-950/95 text-rose-200",
+        warning: "border-amber-400/50 bg-slate-900/95 text-amber-200"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border backdrop-blur-xl shadow-2xl text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button class="text-white/60 hover:text-white font-bold">✕</button>
+      `;
+
+      toast.querySelector("button").addEventListener("click", () => toast.remove());
+      toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "-translate-y-2");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "-translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =========================================================================
+    // SETTINGS & LOCALSTORAGE MANAGEMENT
+    // =========================================================================
+    function loadSettings() {
+      const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
+      const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL_NAME) || "";
+
+      apiKeyInput.value = savedKey;
+      modelNameInput.value = savedModel;
+
+      updateHeaderModelStatus(savedKey, savedModel);
+    }
+
+    function updateHeaderModelStatus(apiKey, modelName) {
+      if (modelName.trim()) {
+        activeModelBadge.textContent = `Model: ${modelName.trim()}`;
+        activeModelBadge.classList.remove("text-amber-400");
+        activeModelBadge.classList.add("text-slate-400");
+      } else {
+        activeModelBadge.textContent = "Model: Not configured";
+        activeModelBadge.classList.add("text-amber-400");
+      }
+
+      if (!apiKey.trim() || !modelName.trim()) {
+        settingsDot.classList.remove("hidden");
+      } else {
+        settingsDot.classList.add("hidden");
+      }
+    }
+
+    function openSettingsModal() {
+      loadSettings();
+      settingsModal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add("hidden");
+    }
+
+    settingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const apiKey = apiKeyInput.value.trim();
+      const modelName = modelNameInput.value.trim();
+
+      localStorage.setItem(STORAGE_KEYS.API_KEY, apiKey);
+      localStorage.setItem(STORAGE_KEYS.MODEL_NAME, modelName);
+
+      updateHeaderModelStatus(apiKey, modelName);
+      closeSettingsModal();
+      showToast("Settings saved to local storage.", "success");
+    });
+
+    openSettingsBtn.addEventListener("click", openSettingsModal);
+    closeSettingsBtn.addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    toggleApiKeyVisibility.addEventListener("click", () => {
+      apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
+    });
+
+    // =========================================================================
+    // JINA READER TRANSCRIPT FETCHING ("THE HACK")
+    // =========================================================================
+    function isValidYouTubeUrl(url) {
+      return /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/.+$/i.test(url);
+    }
+
+    function extractTitleFromJinaMarkdown(text) {
+      // Jina Reader typically starts with "Title: <Video Title>" or "# <Title>"
+      const titleLine = text.split("\n").find(line => line.trim().startsWith("Title:"));
+      if (titleLine) {
+        return titleLine.replace(/^Title:\s*/i, "").trim();
+      }
+      const h1Line = text.split("\n").find(line => line.trim().startsWith("# "));
+      if (h1Line) {
+        return h1Line.replace(/^#\s+/, "").trim();
+      }
+      return "YouTube Video Context Loaded";
+    }
+
+    async function fetchYouTubeTranscript() {
+      const rawUrl = youtubeUrlInput.value.trim();
+
+      if (!rawUrl) {
+        showToast("Please paste a YouTube URL first.", "warning");
+        youtubeUrlInput.focus();
+        return;
+      }
+
+      if (!isValidYouTubeUrl(rawUrl)) {
+        showToast("Please enter a valid youtube.com or youtu.be URL.", "warning");
+        return;
+      }
+
+      // Normalize protocol if user omitted https://
+      const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      const jinaEndpoint = `https://r.jina.ai/${normalizedUrl}`;
+
+      isFetchingVideo = true;
+      loadVideoBtn.disabled = true;
+      loadVideoSpinner.classList.remove("hidden");
+      loadVideoBtnText.textContent = "Hacking...";
+
+      try {
+        const response = await fetch(jinaEndpoint, {
+          method: "GET",
+          headers: {
+            "Accept": "text/plain, text/markdown, */*"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Jina Reader returned HTTP ${response.status}`);
+        }
+
+        const fetchedText = await response.text();
+
+        if (!fetchedText || fetchedText.trim().length < 50) {
+          throw new Error("Transcript response was empty or blocked.");
+        }
+
+        // Store extracted content in global videoContext variable
+        videoContext = fetchedText;
+        loadedVideoUrl = normalizedUrl;
+
+        // Update UI Status Card
+        const extractedTitle = extractTitleFromJinaMarkdown(videoContext);
+        videoTitleDisplay.textContent = extractedTitle;
+        charCountBadge.textContent = `${videoContext.length.toLocaleString()} chars`;
+        transcriptPreviewText.textContent = videoContext;
+        contextStatusCard.classList.remove("hidden");
+
+        // Reset previous conversation for the new video
+        chatHistory = [];
+        renderSystemNotice(`Loaded "${extractedTitle}" (${videoContext.length.toLocaleString()} chars). Ask any question below!`);
+        showToast("Video transcript extracted via Jina Reader!", "success");
+      } catch (err) {
+        console.error("Jina Fetch Error:", err);
+        showToast(`Failed to extract video: ${err.message}`, "error");
+      } finally {
+        isFetchingVideo = false;
+        loadVideoBtn.disabled = false;
+        loadVideoSpinner.classList.add("hidden");
+        loadVideoBtnText.textContent = "Load Video";
+      }
+    }
+
+    loadVideoBtn.addEventListener("click", fetchYouTubeTranscript);
+    youtubeUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        fetchYouTubeTranscript();
+      }
+    });
+
+    youtubeUrlInput.addEventListener("input", () => {
+      clearUrlBtn.classList.toggle("hidden", !youtubeUrlInput.value.length);
+    });
+
+    clearUrlBtn.addEventListener("click", () => {
+      youtubeUrlInput.value = "";
+      clearUrlBtn.classList.add("hidden");
+      youtubeUrlInput.focus();
+    });
+
+    pasteUrlBtn.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText) {
+            youtubeUrlInput.value = clipText.trim();
+            clearUrlBtn.classList.remove("hidden");
+            showToast("Pasted URL from clipboard.", "info");
+            return;
+          }
+        }
+        youtubeUrlInput.focus();
+        showToast("Long-press the input box to paste.", "info");
+      } catch {
+        youtubeUrlInput.focus();
+        showToast("Tap input field and paste your link.", "info");
+      }
+    });
+
+    togglePreviewBtn.addEventListener("click", () => {
+      const isHidden = transcriptPreviewDrawer.classList.toggle("hidden");
+      togglePreviewBtn.textContent = isHidden ? "Inspect" : "Hide";
+    });
+
+    // Quick Starter Prompt Chips
+    document.querySelectorAll(".starter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const prompt = chip.getAttribute("data-prompt");
+        if (prompt) {
+          chatInput.value = prompt;
+          sendUserMessage();
+        }
+      });
+    });
+
+    // =========================================================================
+    // CHAT UI RENDERING & CLIPBOARD COPY
+    // =========================================================================
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        chatScrollContainer.scrollTop = chatScrollContainer.scrollHeight;
+      });
+    }
+
+    function renderSystemNotice(text) {
+      if (emptyStateWelcome) emptyStateWelcome.classList.add("hidden");
+
+      const notice = document.createElement("div");
+      notice.className = "flex justify-center my-2";
+      notice.innerHTML = `
+        <div class="px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono text-emerald-300 text-center max-w-full truncate">
+          ✓ ${escapeHtml(text)}
+        </div>
+      `;
+      messagesList.appendChild(notice);
+      scrollToBottom();
+    }
+
+    function appendMessageBubble(role, content) {
+      if (emptyStateWelcome) emptyStateWelcome.classList.add("hidden");
+
+      const wrapper = document.createElement("div");
+      wrapper.className = role === "user" 
+        ? "flex justify-end" 
+        : "flex justify-start";
+
+      if (role === "user") {
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[78%] rounded-2xl rounded-br-sm px-4 py-2.5 bg-gradient-to-br from-emerald-500 to-teal-600 text-slate-950 font-medium text-sm shadow-lg break-words">
+            ${escapeHtml(content).replace(/\n/g, "<br>")}
+          </div>
+        `;
+      } else {
+        // Parse Markdown safely with Marked
+        const renderedMarkdown = typeof marked !== "undefined" 
+          ? marked.parse(content) 
+          : escapeHtml(content).replace(/\n/g, "<br>");
+
+        wrapper.innerHTML = `
+          <div class="max-w-[92%] sm:max-w-[84%] glass-card rounded-2xl rounded-bl-sm p-3.5 text-sm text-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                AI Hacker
+              </span>
+              <button type="button" class="copy-msg-btn text-[11px] font-mono text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition">
+                Copy
+              </button>
+            </div>
+            <div class="prose-cyber text-sm text-slate-200 break-words">
+              ${renderedMarkdown}
+            </div>
+          </div>
+        `;
+
+        // Copy button using fallback-safe document.execCommand('copy')
+        const copyBtn = wrapper.querySelector(".copy-msg-btn");
+        copyBtn.addEventListener("click", () => {
+          copyTextSafely(content, copyBtn);
+        });
+      }
+
+      messagesList.appendChild(wrapper);
+      scrollToBottom();
+    }
+
+    function copyTextSafely(text, buttonEl) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        const orig = buttonEl.textContent;
+        buttonEl.textContent = "Copied!";
+        buttonEl.classList.add("text-emerald-400");
+        setTimeout(() => {
+          buttonEl.textContent = orig;
+          buttonEl.classList.remove("text-emerald-400");
+        }, 1800);
+      } catch (err) {
+        showToast("Unable to copy text.", "error");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function showTypingIndicator() {
+      const loader = document.createElement("div");
+      loader.id = "aiTypingIndicator";
+      loader.className = "flex justify-start";
+      loader.innerHTML = `
+        <div class="glass-card rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2">
+          <svg class="animate-spin h-4 w-4 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="text-xs font-mono text-slate-300">Analyzing transcript</span>
+          <span class="flex gap-1 ml-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 typing-dot"></span>
+          </span>
+        </div>
+      `;
+      messagesList.appendChild(loader);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const loader = document.getElementById("aiTypingIndicator");
+      if (loader) loader.remove();
+    }
+
+    // =========================================================================
+    // OPENROUTER LLM API INTEGRATION
+    // =========================================================================
+    async function sendUserMessage() {
+      if (isWaitingForAI) return;
+
+      const userText = chatInput.value.trim();
+      if (!userText) return;
+
+      // 1. Verify OpenRouter Credentials & Manual Model Name
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || "").trim();
+      const modelName = (localStorage.getItem(STORAGE_KEYS.MODEL_NAME) || "").trim();
+
+      if (!apiKey || !modelName) {
+        showToast("Configure your OpenRouter API Key & Model Name first.", "warning");
+        openSettingsModal();
+        return;
+      }
+
+      // 2. Verify Video Context is loaded (warn if empty, or allow general chat if desired)
+      if (!videoContext) {
+        showToast("Load a YouTube video transcript first for video context!", "warning");
+        youtubeUrlInput.focus();
+        return;
+      }
+
+      // 3. Render user message & clear input
+      chatInput.value = "";
+      autoResizeTextarea();
+      appendMessageBubble("user", userText);
+      chatHistory.push({ role: "user", content: userText });
+
+      // 4. Construct payload with videoContext + user question
+      // Truncate overly massive transcripts safely (~120k chars) to prevent token overflow
+      const safeContext = videoContext.length > 120000 
+        ? videoContext.slice(0, 120000) + "\n\n[Transcript truncated due to length]" 
+        : videoContext;
+
+      const systemPrompt = `You are "YT Chat Hacker", an expert AI video analyst. Answer the user's questions accurately and concisely based strictly on the following YouTube video transcript/content extracted via Jina Reader.\n\nSOURCE URL: ${loadedVideoUrl}\n\n--- VIDEO CONTENT START ---\n${safeContext}\n--- VIDEO CONTENT END ---`;
+
+      const apiMessages = [
+        { role: "system", content: systemPrompt },
+        ...chatHistory
+      ];
+
+      isWaitingForAI = true;
+      sendMessageBtn.disabled = true;
+      showTypingIndicator();
+
+      try {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "YT Chat Hacker Mobile"
+          },
+          body: JSON.stringify({
+            model: modelName,
+            messages: apiMessages
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const errMsg = data?.error?.message || `OpenRouter API Error (${response.status})`;
+          throw new Error(errMsg);
+        }
+
+        const aiReply = data?.choices?.[0]?.message?.content;
+        if (!aiReply) {
+          throw new Error("Model returned an empty response.");
+        }
+
+        removeTypingIndicator();
+        chatHistory.push({ role: "assistant", content: aiReply });
+        appendMessageBubble("assistant", aiReply);
+
+      } catch (error) {
+        console.error("OpenRouter Error:", error);
+        removeTypingIndicator();
+        showToast(`AI Error: ${error.message}`, "error");
+        appendMessageBubble("assistant", `**Error:** ${error.message}\n\nCheck your OpenRouter API key, credits, or exact model name in **⚙ Settings**.`);
+      } finally {
+        isWaitingForAI = false;
+        sendMessageBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // INPUT AUTO-RESIZE & FORM SUBMISSION EVENTS
+    // =========================================================================
+    function autoResizeTextarea() {
+      chatInput.style.height = "auto";
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 128) + "px";
+    }
+
+    chatInput.addEventListener("input", autoResizeTextarea);
+
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendUserMessage();
+      }
+    });
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendUserMessage();
+    });
+
+    clearChatBtn.addEventListener("click", () => {
+      chatHistory = [];
+      messagesList.innerHTML = "";
+      if (videoContext) {
+        renderSystemNotice("Chat history cleared. Video context is still active.");
+      } else if (emptyStateWelcome) {
+        emptyStateWelcome.classList.remove("hidden");
+        messagesList.appendChild(emptyStateWelcome);
+      }
+      showToast("Conversation cleared.", "info");
+    });
+
+    // =========================================================================
+    // INITIALIZE APP ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSettings();
+    });
+  </script>
+</body>
+</html>
